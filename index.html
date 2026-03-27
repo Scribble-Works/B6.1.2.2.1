@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic 6 - Multiplication Pro</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --success-green: #2ecc71;
+            --error-red: #e74c3c;
+            --accent-yellow: #f1c40f;
+        }
+
+        body {
+            margin: 0;
+            margin-top: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url('asset/Basic 6 final.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #game-container {
+            width: 450px;
+            height: 600px;
+            background: transparent/50%;
+            position: relative;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        #ui-layer {
+            margin-top: 80px; 
+            width: 80%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .question-text { font-weight: bold; font-size: 1.1rem; margin-bottom: 15px; }
+        .options { display: grid; gap: 10px; }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary-blue);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover { filter: brightness(1.1); }
+        img{float: left;}
+        #stats { position: absolute; top: 10px; right: 10px; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="ui-layer">
+        <img src="asset/photo_2026-02-10_07-43-14-removebg-preview.png" alt="logo" height="50">
+        <h1>Multiplication Pro</h1>
+        <p>B6.1.2.2.1 Multiply multi-digit numbers by 2 or 3-digit numbers efficiently</p>
+        <div id="stats">Score: <span id="score">0</span>/10</div>
+        <div id="game-box">
+            <p class="question-text" id="question">Loading challenge...</p>
+            <div class="options" id="options"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    const questions = [
+    { q: "What is 125 x 10?", a: ["125", "1,250", "12,500"], c: 1 },
+    { q: "Calculate 24 x 11:", a: ["244", "264", "284"], c: 1 },
+    { q: "When multiplying by the 'tens' digit in long multiplication, what must you place in the ones column?", a: ["A decimal", "A zero (0)", "A remainder"], c: 1 },
+    { q: "What is 100 x 32?", a: ["320", "3,200", "32,000"], c: 1 },
+    { q: "Multiply 15 by 20:", a: ["30", "300", "3,000"], c: 1 },
+    { q: "What is 200 x 15?", a: ["300", "3,000", "30,000"], c: 1 },
+    { q: "Find the product of 50 x 50:", a: ["250", "2,500", "25,000"], c: 1 },
+    { q: "Calculate 111 x 9:", a: ["99", "909", "999"], c: 2 },
+    { q: "What is 12 x 12?", a: ["124", "144", "164"], c: 1 },
+    { q: "If you multiply any number by 0, the result is...?", a: ["The number itself", "1", "0"], c: 2 }
+];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    const playSound = (freq, type) => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.5);
+    };
+
+    function loadQuestion() {
+        if (currentIdx >= 10 || currentIdx >= questions.length) {
+            celebrate();
+            return;
+        }
+        const item = questions[currentIdx];
+        document.getElementById('question').innerText = item.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        item.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(i) {
+        if (i === questions[currentIdx].c) {
+            score++;
+            playSound(880, 'sine');
+            document.getElementById('score').innerText = score;
+        } else {
+            playSound(220, 'square');
+        }
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function celebrate() {
+        document.getElementById('game-box').innerHTML = `<h2>Math Expert!</h2><p>You scored ${score}/10</p>`;
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
